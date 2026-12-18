@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameLoot BD — Free Games Tracker & Claim Helper</title>
+<meta name="description" content="Track free games on Epic, Steam, GOG, IndieGala, Prime and Legacy. Official links only, weekly claim checklist, fake free-game link checker. English + Bangla.">
+<meta name="theme-color" content="#0b0b12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0b12;color:#f5f2ee;line-height:1.55}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(700px 400px at 85% -5%,rgba(230,30,45,.35),transparent 60%),radial-gradient(600px 380px at -10% 30%,rgba(255,110,40,.18),transparent 60%);pointer-events:none}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px;position:relative}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-weight:900;letter-spacing:.5px}.logo b{color:#ff2e3f}
+button,.btn{background:linear-gradient(135deg,#ff2e3f,#ff6a2a);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25)}
+h1{font-size:clamp(2.4rem,8vw,4.6rem);line-height:.95;margin:26px 0 6px;text-transform:uppercase}
+h1 .out{color:transparent;-webkit-text-stroke:2px #ff2e3f}
+.tag{font-size:1.15rem;color:#ffd9d2;margin:0 0 8px}
+.sub{color:#b9b4c8;max-width:640px}
+h2{margin:36px 0 12px;font-size:1.4rem}.num{color:#ff2e3f;font-style:italic;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;backdrop-filter:blur(6px)}
+.card h3{margin:0 0 6px}.card p{color:#cfc9dd;margin:0 0 14px}
+.badge{background:#ffb020;color:#201400;font-size:.72rem;padding:2px 8px;border-radius:99px;vertical-align:middle}
+.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+#countdown{font-size:2.2rem;font-weight:900;color:#fff}
+.muted{color:#a49db8;font-size:.92rem}
+.check{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:13px 16px;margin:8px 0;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:#ff2e3f}
+.check span{flex:1;font-weight:700}.check em{font-style:normal;color:#a49db8}
+.check.on{border-color:#2ee66b;background:rgba(46,230,107,.08)}
+.bar{height:10px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:10px 0}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,#ff2e3f,#ff6a2a);transition:width .3s}
+input[type=url]{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#14141f;color:#fff;margin-bottom:10px}
+.result{margin-top:14px;border-radius:14px;padding:14px 18px;display:none}
+.result:not(:empty){display:block}
+.result.ok,.result.low{background:rgba(46,230,107,.1);border:1px solid #2ee66b}
+.result.medium{background:rgba(255,176,32,.1);border:1px solid #ffb020}
+.result.high{background:rgba(255,46,63,.12);border:1px solid #ff2e3f}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+footer{margin-top:44px;color:#a49db8;font-size:.92rem;border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
+footer a{color:#ffd9d2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">🎮 GAME<b>LOOT</b> BD</div>
+    <button id="langBtn" class="ghost" type="button">বাংলা</button>
+  </div>
+
+  <h1>Claim free<br><span class="out">games</span> weekly</h1>
+  <p class="tag" id="tagline">Free games, claimed the safe way.</p>
+  <p class="sub">Epic, Steam, GOG, IndieGala, Prime, Legacy — one page, official links only. No auto-login, no passwords, nothing uploaded. You claim, GameLoot keeps the checklist.</p>
+
+  <div class="card hero" style="margin-top:22px">
+    <div>
+      <div class="muted" id="epicTitle">Next Epic drop (usually Thursday)</div>
+      <div id="countdown">–</div>
+      <div class="muted" id="epicNote">Times can change - always check the official page.</div>
+    </div>
+    <a class="btn" href="https://store.epicgames.com/en-US/free-games" target="_blank" rel="noopener noreferrer">Epic free games ↗</a>
+  </div>
+
+  <h2><span class="num">01</span><span id="storesTitle">Official free-game pages</span></h2>
+  <div class="grid" id="storeGrid"></div>
+
+  <h2><span class="num">02</span><span id="checkTitle">This week's claim checklist</span></h2>
+  <div class="card">
+    <div class="bar"><div id="progressBar"></div></div>
+    <div class="muted" id="progress"></div>
+    <div id="checkList"></div>
+    <div class="row">
+      <button id="shareBtn" type="button">Copy / share report</button>
+      <button id="resetBtn" class="ghost" type="button">Reset week</button>
+    </div>
+    <p class="muted">Saved on this device only. The list resets itself every Monday.</p>
+  </div>
+
+  <h2><span class="num">03</span><span id="scamTitle">Fake free-game link checker</span></h2>
+  <div class="card">
+    <p class="muted" id="scamHint">Paste a suspicious 'free game' link. We check it on your device, nothing is uploaded.</p>
+    <input type="url" id="linkInput" placeholder="https://free-epic-games-claim.xyz/..." autocomplete="off">
+    <button id="checkBtn" type="button">Check link</button>
+    <div id="scamResult" class="result" aria-live="polite"></div>
+    <p class="muted">Real stores never ask for your password, OTP or PIN to claim a free game. If a page does, close it.</p>
+  </div>
+
+  <footer>
+    GameLoot BD v1.0.0 · Made by <a href="https://facebook.com/abu.sufian.0007" target="_blank" rel="noopener noreferrer">Abu Sufian</a> ·
+    <a href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer">GitHub profile</a> ·
+    <a href="https://github.com/AbuSufian777/gameloot-bd" target="_blank" rel="noopener noreferrer">Project repository</a><br>
+    Honest limits: this page does not log in or claim for you, and cannot know every new scam site. Official store pages are the final word on price and availability.
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
