@@ -1,6 +1,6 @@
 # 🎮 GameLoot BD
 
-Free games, claimed the safe way.
+Claim free games daily, the safe way.
 
 I kept missing Epic's Thursday free game, and half the "free game" links floating around Facebook are fake login pages. So I made one small page for myself: official free-game links for the stores I use, a weekly checklist so I remember what I already claimed, and a quick checker for suspicious links. English and Bangla, works offline after the first load.
 
@@ -11,7 +11,7 @@ I kept missing Epic's Thursday free game, and half the "free game" links floatin
 - **Official store pages** — Epic, Steam, GOG, IndieGala, Prime Gaming and Legacy Games, each with a short honest note (Prime needs paid Prime, Legacy is closing, that kind of thing).
 - **Epic countdown** — time left until the usual Thursday drop. Times can change, so always check the official page.
 - **Weekly claim checklist** — tick off each store as you claim. Saved on your device only, resets itself every Monday, and you can copy/share a small report.
-- **Fake free-game link checker** — paste a suspicious link and get a risk score with plain reasons. Runs fully on your device, nothing is uploaded.
+- **Fake free-game link checker** — paste a suspicious link and get a risk score with plain reasons. Catches fake store pages and the classic "bKash/Nagad/Rocket free game / prize" scams. Runs fully on your device, nothing is uploaded.
 - **EN ⇄ বাংলা toggle**, installable PWA, no account, no tracking.
 
 ## What it does not do
@@ -36,7 +36,7 @@ node tests/test.js
 
 ## বাংলা
 
-প্রতি সপ্তাহে Epic, Steam, GOG-তে free game আসে, আবার Facebook-এ ভুয়া free game link-ও ঘোরে। GameLoot BD এক পেজে official link, সাপ্তাহিক claim checklist আর ভুয়া link checker দেয়। কোনো login automation নেই, password চায় না, সবকিছু তোমার device-এই থাকে।
+প্রতিদিন free game claim করো, নিরাপদভাবে। Epic, Steam, GOG-তে free game আসে, আবার Facebook-এ ভুয়া free game link-ও ঘোরে। GameLoot BD এক পেজে official link, সাপ্তাহিক claim checklist আর ভুয়া link checker দেয়। কোনো login automation নেই, password চায় না, সবকিছু তোমার device-এই থাকে।
 
 ## License
 
