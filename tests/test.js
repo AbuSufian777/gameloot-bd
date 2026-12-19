@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("assert");
-const { STORES, checkGameLink, nextEpicDrop, countdownParts, weekKey, loadChecklist, toggleClaim, reportText } = require("../app.js");
+const { STORES, checkGameLink, escapeHtml, nextEpicDrop, countdownParts, weekKey, loadChecklist, toggleClaim, reportText } = require("../app.js");
 
 assert.strictEqual(STORES.length, 6);
 for (const s of STORES) assert.ok(s.url.startsWith("https://"), s.id + " https");
@@ -43,5 +43,60 @@ assert.strictEqual(rolled.week, weekKey());
 assert.deepStrictEqual(rolled.history[0].stores.sort(), ["epic", "gog"]);
 assert.ok(reportText(s, "en").includes("Epic Games"));
 assert.ok(reportText(s, "bn").includes("claim report"));
+
+// --- payment-brand scams: bkash/nagad/rocket/upay + free game/prize = HIGH ---
+for (const u of ["https://bkash-free-game.xyz", "https://bkash-free-game.xyz/claim",
+  "https://nagad-free-prize.top", "https://rocket-bonus-gift.click/verify",
+  "https://upay-free-taka.com", "https://bkashfreegame.com", "https://nagad-prize-winner.xyz/login",
+  "https://free-bkash-gift.com", "http://rocket-free-game.top/otp"]) {
+  const r = checkGameLink(u);
+  assert.ok(r.level === "high" && r.score >= 60, u + " high, got " + JSON.stringify(r));
+}
+// real payment + genuine store domains stay low/ok
+for (const u of ["https://www.bkash.com/offers", "https://nagad.com.bd", "https://primegaming.com/free",
+  "https://www.humblebundle.com/games", "https://itch.io/games/free", "https://www.xbox.com/en-US/games"]) {
+  const r = checkGameLink(u);
+  assert.ok(r.score <= 15 && r.official, u + " official, got " + JSON.stringify(r));
+}
+// lookalike + joined-up + leet spellings
+for (const u of ["https://epicgames.com.evil.com/free", "https://steampowered.com.evil.com",
+  "https://epic-free-games.com", "https://prime-free-games.com", "https://steamfree-gift.com",
+  "https://ep1c-free-games.xyz"]) {
+  const r = checkGameLink(u);
+  assert.ok(r.level === "high", u + " high, got " + JSON.stringify(r));
+}
+// not scams: Rocket League the game, plain page, user page on itch.io
+assert.ok(checkGameLink("https://rocketleague.com").score < 30);
+assert.ok(checkGameLink("https://rocket-league-free.com").score < 30);
+assert.ok(checkGameLink("https://someone.itch.io/free-game").score < 30);
+assert.strictEqual(checkGameLink("https://example.com").level, "ok");
+assert.ok(checkGameLink("https://example.com/free-game").score < 30);
+// user input escaping
+assert.strictEqual(escapeHtml('<img src=x onerror="a">'), "&lt;img src=x onerror=&quot;a&quot;&gt;");
+// tagline says daily everywhere, never the old weekly one
+const fs = require("fs");
+for (const f of ["index.html", "README.md", "manifest.webmanifest"]) {
+  const text = fs.readFileSync(__dirname + "/../" + f, "utf8").toLowerCase();
+  assert.ok(text.includes("claim free games daily"), f + " daily tagline");
+  assert.ok(!text.includes("games weekly"), f + " no weekly tagline");
+}
+assert.ok(fs.readFileSync(__dirname + "/../README.md", "utf8").includes("প্রতিদিন free game claim"));
+// broken saved data must not crash the checklist
+assert.deepStrictEqual(loadChecklist('{"week":"' + weekKey() + '","claimed":"junk","history":"junk"}').claimed, {});
+assert.deepStrictEqual(loadChecklist("not json").claimed, {});
+const junk = loadChecklist(null); toggleClaim(junk, "not-a-store");
+assert.deepStrictEqual(junk.claimed, {});
+
+// cycle-3 tricks: suffix brands, encoded names, raw IPs, apk traps, @ trick
+for (const u of ["https://rocketpay-free-game.com", "https://upaybd-free-prize.com",
+  "https://bit.ly/bkash-free-game", "http://2130706433/free-game",
+  "https://epicgames.com@evil.com/free", "https://example.com/free-game.apk",
+  "https://xn--picgames-9we.com/free", "bkash-free-game.xyz"]) {
+  const r = checkGameLink(u);
+  assert.ok(r.level === "high", u + " high, got " + JSON.stringify(r));
+}
+assert.ok(checkGameLink("https://rocketship-free-game.com").score < 30);
+assert.ok(checkGameLink("https://store.epicgames.com:8443/free-games").score <= 15);
+assert.strictEqual(checkGameLink("https://store.epicgames.com/en-US/free-games").score, 0);
 
 console.log("All GameLoot BD tests passed ✅");
