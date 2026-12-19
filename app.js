@@ -110,23 +110,37 @@ function checkGameLink(input) {
   const reg = registrable(host);
   const official = OFFICIAL_HOSTS[host] || OFFICIAL_HOSTS[reg];
   let score = 0;
+  // Userinfo trick: an '@' before the host. Browsers visit the host AFTER
+  // the '@', so https://epicgames.com@evil.com/ goes to evil.com, and even
+  // https://evil@store.epicgames.com/ is a disguised link. Real store links
+  // never carry userinfo, so flag it high even on an official host. An '@'
+  // later in the path/query/fragment is not userinfo and stays fine.
+  const hasUserinfo = Boolean(u.username || u.password);
+  const userinfoReason = "Has an '@' before the real site name (userinfo trick): everything before '@' is not the site you visit, and real store links never need it. Do not log in from this link - open the official site yourself.";
   // A subdomain of the real domain is run by the real owner (store.epicgames.com).
   // User-page hosts are the exception: anyone can make a page there.
   const officialHost = official && (!USER_PAGE_HOSTS.includes(reg) || host === reg || host === "www." + reg);
   if (officialHost) {
-    reasons.push("Official " + official + " domain.");
+    if (hasUserinfo) { score += 60; reasons.push(userinfoReason); }
+    reasons.push(hasUserinfo
+      ? "The domain after '@' is the official " + official + " domain, but the disguised link is still not trusted."
+      : "Official " + official + " domain.");
     if (u.protocol !== "https:") { score += 15; reasons.push("But it is not HTTPS. Use the official site yourself."); }
     if (u.port && u.port !== "443" && u.port !== "80") { score += 15; reasons.push("Unusual port number. Open the official site yourself instead."); }
-    return { score, level: score > 0 ? "low" : "ok", reasons, official };
+    score = Math.min(100, score);
+    const level = score >= 60 ? "high" : score >= 30 ? "medium" : score > 0 ? "low" : "ok";
+    return { score, level, reasons, official: hasUserinfo ? null : official };
   }
   let decoded = u.pathname + u.search;
   try { decoded = decodeURIComponent(decoded); } catch (e) { /* keep raw */ }
-  const text = (host + decoded + " " + u.username).toLowerCase();
+  let userinfo = u.username + " " + u.password;
+  try { userinfo = decodeURIComponent(userinfo); } catch (e) { /* keep raw */ }
+  const text = (host + decoded + " " + userinfo).toLowerCase();
   const hostTokens = host.split(/[^a-z0-9]+/).filter(Boolean);
   // "Rocket League" is a game, not the Rocket payment service.
   const payBrands = hostTokens.includes("league") ? PAY_BRANDS.filter((b) => b !== "rocket") : PAY_BRANDS;
-  const pay = findBrand(host, decoded + " " + u.username, payBrands);
-  const game = findBrand(host, decoded + " " + u.username, GAME_BRANDS);
+  const pay = findBrand(host, decoded + " " + userinfo, payBrands);
+  const game = findBrand(host, decoded + " " + userinfo, GAME_BRANDS);
   const brand = pay || game;
   let bait = 0;
   for (const w of BAIT_WORDS) if (text.includes(w)) bait++;
@@ -169,7 +183,7 @@ function checkGameLink(input) {
     if (bait) { score += 15; reasons.push("Look-alike letters plus free/prize bait."); }
   }
   if ((host.match(/-/g) || []).length >= 2) { score += 10; reasons.push("Many hyphens in the domain name."); }
-  if (u.username) { score += 30; reasons.push("Has '@' trick hiding the real site."); }
+  if (hasUserinfo) { score += 60; reasons.push(userinfoReason); }
   if (/\.(apk|exe|scr|bat|msi)(\?|\/|$)/i.test(u.pathname)) {
     score += 30; reasons.push("Direct app/program download - a classic fake-game trap.");
     if (bait || hasGameWord) { score += 20; reasons.push("A free game should never arrive as a random app file."); }
