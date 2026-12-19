@@ -99,4 +99,30 @@ assert.ok(checkGameLink("https://rocketship-free-game.com").score < 30);
 assert.ok(checkGameLink("https://store.epicgames.com:8443/free-games").score <= 15);
 assert.strictEqual(checkGameLink("https://store.epicgames.com/en-US/free-games").score, 0);
 
+// '@' userinfo trick: high even when the host after '@' is official, and
+// high when a brand is parked as userinfo in front of an evil host
+// (no free/claim bait in the link needed).
+for (const u of ["https://evil@store.epicgames.com/",
+  "https://evil@store.epicgames.com/en-US/free-games",
+  "https://user:pass@store.steampowered.com/",
+  "https://:pass@store.epicgames.com/", // password-only userinfo
+  "https://epicgames.com@evil.com/",
+  "https://store.epicgames.com@evil.com/",
+  "epicgames.com@evil.com"]) { // scheme-less, same trick
+  const r = checkGameLink(u);
+  assert.ok(r.level === "high" && r.score >= 60 && !r.official, u + " high, got " + JSON.stringify(r));
+  assert.ok(r.reasons.some((x) => x.includes("'@'") && x.includes("userinfo")), u + " explains @ trick, got " + JSON.stringify(r));
+}
+// Genuine official links without userinfo stay OK, and an '@' in the
+// path/query is not userinfo, so profile-style links stay OK too.
+for (const u of ["https://store.epicgames.com/en-US/free-games",
+  "https://store.epicgames.com/@someuser",
+  "https://store.steampowered.com/id/@someuser",
+  "https://example.com/@someuser",
+  "https://example.com/users/@someuser?next=/@home"]) {
+  const r = checkGameLink(u);
+  assert.strictEqual(r.level, "ok", u + " ok, got " + JSON.stringify(r));
+  assert.strictEqual(r.score, 0, u + " score 0, got " + JSON.stringify(r));
+}
+
 console.log("All GameLoot BD tests passed ✅");
