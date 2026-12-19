@@ -42,4 +42,4 @@ node tests/test.js
 
 MIT — see [LICENSE](LICENSE).
 
-Made by [Abu Sufian](https://github.com/AbuSufian777), CSE student at United International University, Dhaka.
+Made by [Abu Sufian](https://github.com/AbuSufian777), CSE student | Open Learner, Dhaka.
