@@ -29,14 +29,14 @@ assert.strictEqual(drop.getUTCHours(), 15);
 assert.ok(drop > new Date("2026-12-18T12:00:00Z"));
 const sameDay = nextEpicDrop(new Date("2026-12-17T16:00:00Z")); // Thursday after drop
 assert.strictEqual(sameDay.toISOString(), "2026-12-24T15:00:00.000Z");
-assert.deepStrictEqual(countdownParts(new Date(Date.now() + 90061000)), { days: 1, hours: 1, mins: 1 });
+assert.deepStrictEqual(countdownParts(new Date(90061000), new Date(0)), { days: 1, hours: 1, mins: 1, secs: 1 });
 
 // checklist week + toggle + reset with history
 assert.strictEqual(weekKey(new Date("2026-12-18T10:00:00")), "2026-12-14"); // Friday -> Monday
 let s = loadChecklist(null);
 toggleClaim(s, "epic"); toggleClaim(s, "steam"); toggleClaim(s, "steam");
 assert.strictEqual(s.claimed.epic, true);
-assert.strictEqual(s.claimed.steam, false);
+assert.ok(!s.claimed.steam);
 const old = JSON.stringify({ week: "2026-12-07", claimed: { epic: true, gog: true }, history: [] });
 const rolled = loadChecklist(old);
 assert.strictEqual(rolled.week, weekKey());
@@ -126,3 +126,47 @@ for (const u of ["https://store.epicgames.com/en-US/free-games",
 }
 
 console.log("All GameLoot BD tests passed ✅");
+
+// --- v1.2.0 ---
+const { epicStatus, epicReminderIcs, nextUnchecked, freshChecklist } = require("../app.js");
+assert.deepStrictEqual(countdownParts(new Date("2026-12-31T00:01:01Z"), new Date("2026-12-30T23:00:00Z")),
+  { days: 0, hours: 1, mins: 1, secs: 1 });
+// Thursday 2026-12-31 16:00 UTC = 1h after drop -> live; Wed -> soon; Monday -> waiting
+assert.strictEqual(epicStatus(new Date("2026-12-31T16:00:00Z")).phase, "live");
+assert.strictEqual(epicStatus(new Date("2026-12-30T16:00:00Z")).phase, "soon");
+assert.strictEqual(epicStatus(new Date("2026-12-28T16:00:00Z")).phase, "waiting");
+const ics = epicReminderIcs(new Date("2026-12-28T00:00:00Z"));
+assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=TH") && ics.includes("DTSTART:20261231T150000Z"));
+// claimed-at, log, duplicate info, next unchecked, reset keeps history
+const st = loadChecklist(null);
+const r1 = toggleClaim(st, "epic", new Date("2026-12-31T10:00:00Z"));
+assert.deepStrictEqual([r1.changed, r1.wasClaimed, r1.claimed], [true, false, true]);
+assert.strictEqual(st.claimedAt.epic, "2026-12-31T10:00:00.000Z");
+assert.strictEqual(st.log.length, 1);
+assert.strictEqual(nextUnchecked(st).id, "steam");
+const r2 = toggleClaim(st, "epic");
+assert.strictEqual(r2.wasClaimed, true);
+assert.strictEqual(st.claimedAt.epic, undefined);
+assert.strictEqual(st.log.length, 1); // history log survives un-mark
+const kept = freshChecklist([{ week: "2026-12-21", stores: ["gog"] }], st.log);
+assert.strictEqual(kept.history.length, 1);
+assert.strictEqual(kept.log.length, 1);
+// junk claimedAt/log sanitised, old-format migration
+const mig = loadChecklist(JSON.stringify({ week: weekKey(), claimed: { epic: true, junk: true },
+  claimedAt: { epic: "not-a-date", steam: "2026-12-31T10:00:00Z" },
+  log: [{ store: "epic", at: "2026-12-31T10:00:00Z" }, { store: "junk", at: "2026-12-31T10:00:00Z" }, "junk"] }));
+assert.deepStrictEqual(mig.claimed, { epic: true });
+assert.deepStrictEqual(mig.claimedAt, {});
+assert.strictEqual(mig.log.length, 1);
+// stronger checker, no false positives on genuine pages
+for (const u of ["https://[2001:db8::1]/free-game", "https://steampowerrd.com/login",
+  "https://epicgames-store.com/claim", "https://epicgamesfree.com",
+  "https://store.epicgames.com/redirect?url=https://evil.example/login"]) {
+  const r = checkGameLink(u);
+  assert.ok(r.score >= 45 && !r.official, u + " flagged, got " + JSON.stringify(r));
+}
+for (const u of ["https://store.epicgames.com/en-US/free-games", "https://rocketleague.com",
+  "https://someone.itch.io/free-game", "https://example.com/free-game"]) {
+  assert.ok(checkGameLink(u).score < 30, u + " stays low");
+}
+console.log("v1.2.0 tests passed ✅");
