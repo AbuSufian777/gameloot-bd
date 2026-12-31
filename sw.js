@@ -6,8 +6,20 @@ self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
   if(url.origin!==self.location.origin)return; // never cache other sites
-  e.respondWith(fetch(e.request).then(r=>{
-    if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));}
-    return r;
-  }).catch(()=>caches.match(e.request).then(hit=>hit||(e.request.mode==="navigate"?caches.match("index.html"):undefined))));
+  if(e.request.mode==="navigate"){
+    // Page: fresh when online, cached shell when offline.
+    e.respondWith(fetch(e.request).then(r=>{
+      if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put("index.html",c));}
+      return r;
+    }).catch(()=>caches.match("index.html")));
+    return;
+  }
+  // Assets: serve cache instantly, refresh in the background (faster repeat loads).
+  e.respondWith(caches.match(e.request).then(hit=>{
+    const refresh=fetch(e.request).then(r=>{
+      if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));}
+      return r;
+    }).catch(()=>hit);
+    return hit||refresh;
+  }));
 });

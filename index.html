@@ -43,6 +43,11 @@ input[type=url]{width:100%;padding:13px;font-size:16px;border-radius:12px;border
 .result.medium{background:rgba(255,176,32,.1);border:1px solid #ffb020}
 .result.high{background:rgba(255,46,63,.12);border:1px solid #ff2e3f}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#epicPhase{font-weight:800;margin-top:8px;color:#ffd9d2}
+.loglist{margin:6px 0 4px;padding-left:20px;color:#cfc9dd}
+.loglist:empty::after{content:"—";color:#a49db8}
+.check small{display:block;color:#a49db8;font-weight:400}
+.store.done{border-color:rgba(46,230,107,.55)}
 footer{margin-top:44px;color:#a49db8;font-size:.92rem;border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
 footer a{color:#ffd9d2}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -72,6 +77,12 @@ label[for=linkInput]{display:block;font-weight:700;margin-bottom:6px}
       <div id="countdown">–</div>
       <div class="muted" id="epicDate"></div>
       <div class="muted" id="epicNote">Times can change - always check the official page.</div>
+      <div id="epicPhase" role="status" aria-live="polite"></div>
+      <div class="row">
+        <button id="icsBtn" class="ghost" type="button">📅 Weekly calendar reminder</button>
+        <button id="notifyBtn" class="ghost" type="button">🔔 Notify me on this device</button>
+      </div>
+      <p class="muted" id="reminderNote">Calendar reminder works even when this page is closed. Browser notification only works while this page/PWA is open - no tracking, nothing sent anywhere.</p>
     </div>
     <a class="btn" href="https://store.epicgames.com/en-US/free-games" target="_blank" rel="noopener noreferrer">Epic free games ↗</a>
   </div>
@@ -85,7 +96,10 @@ label[for=linkInput]{display:block;font-weight:700;margin-bottom:6px}
     <div class="muted" id="progress" aria-live="polite"></div>
     <div class="muted" id="historyLine"></div>
     <div id="checkList"></div>
+    <h3 id="logTitle">Recent claims on this device</h3>
+    <ul id="logList" class="loglist"></ul>
     <div class="row">
+      <button id="nextBtn" type="button">▶ Open next unchecked store</button>
       <button id="shareBtn" type="button">Copy / share report</button>
       <button id="resetBtn" class="ghost" type="button">Reset week</button>
     </div>
@@ -98,7 +112,11 @@ label[for=linkInput]{display:block;font-weight:700;margin-bottom:6px}
     <form id="checkForm">
       <label for="linkInput" id="linkLabel">Suspicious link</label>
       <input type="url" id="linkInput" placeholder="https://bkash-free-game.xyz/..." autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" enterkeyhint="go">
-      <button id="checkBtn" type="submit">Check link</button>
+      <div class="row" style="margin-top:0">
+        <button id="checkBtn" type="submit">Check link</button>
+        <button id="pasteBtn" class="ghost" type="button">Paste from clipboard</button>
+        <button id="clearBtn" class="ghost" type="button">Clear</button>
+      </div>
     </form>
     <div id="scamResult" class="result" role="status" aria-live="polite"></div>
     <p class="muted">Real stores never ask for your password, OTP or PIN to claim a free game. If a page does, close it.</p>
@@ -106,7 +124,7 @@ label[for=linkInput]{display:block;font-weight:700;margin-bottom:6px}
 
   </main>
   <footer>
-    GameLoot BD v1.1.0 · Made by <a href="https://facebook.com/abu.sufian.0007" target="_blank" rel="noopener noreferrer">Abu Sufian</a> ·
+    GameLoot BD v1.2.0 · Made by <a href="https://facebook.com/abu.sufian.0007" target="_blank" rel="noopener noreferrer">Abu Sufian</a> ·
     <a href="https://github.com/AbuSufian777" target="_blank" rel="noopener noreferrer">GitHub profile</a> ·
     <a href="https://github.com/AbuSufian777/gameloot-bd" target="_blank" rel="noopener noreferrer">Project repository</a><br>
     Honest limits: this page does not log in or claim for you, and cannot know every new scam site. Official store pages are the final word on price and availability.
